@@ -20,10 +20,19 @@ const VTermScreenCallbacks VTermEmulator::callbacks =
     _static_wrap(&VTermEmulator::settermprop),
     _static_wrap(&VTermEmulator::bell),
     _static_wrap(&VTermEmulator::resize),
+#ifdef HAVE_VTERM_PUSHLINE4
     /* sb_pushline */ nullptr,
     /* sb_popline */ nullptr,
     /* sb_clear */ nullptr,
     _static_wrap(&VTermEmulator::sb_pushline4),
+#else
+    // libvterm <= 0.3 does not tell whether a line was wrapped.
+    [](int cols, const VTermScreenCell *cells, void *user) {
+        return ((VTermEmulator *) user)->sb_pushline4(cols, cells, false);
+    },
+    /* sb_popline */ nullptr,
+    /* sb_clear */ nullptr,
+#endif
 };
 
 namespace vtermemu
@@ -273,7 +282,9 @@ VTermEmulator::VTermEmulator(TPoint size, Writer &aClientDataWriter) noexcept :
     vterm_screen_set_damage_merge(vtScreen, VTERM_DAMAGE_SCROLL);
     vterm_screen_reset(vtScreen, true);
 
+#ifdef HAVE_VTERM_PUSHLINE4
     vterm_screen_callbacks_has_pushline4(vtScreen);
+#endif
     // This cannot be enabled yet, it will easily crash (e.g. shrink the terminal window
     // while running an alternate buffer application):
     // vterm_screen_enable_reflow(vtScreen, true);

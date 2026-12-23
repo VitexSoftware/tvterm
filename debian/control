@@ -1,0 +1,28 @@
+Source: tvterm
+Section: libdevel
+Priority: optional
+Maintainer: Vítězslav Dvořák <info@vitexsoftware.cz>
+Build-Depends:
+ debhelper-compat (= 13),
+ cmake,
+ libtvision-dev,
+ libvterm-dev,
+ libncurses-dev,
+ libgpm-dev,
+Standards-Version: 4.7.0
+Homepage: https://github.com/magiblot/tvterm
+Rules-Requires-Root: no
+
+Package: tvterm-core-dev
+Architecture: any
+Multi-Arch: same
+Depends:
+ ${misc:Depends},
+ libtvision-dev,
+ libvterm-dev,
+Description: terminal emulator widget for Turbo Vision (development files)
+ tvterm-core lets a Turbo Vision application run programs in terminal
+ windows. It is built on libvterm.
+ .
+ This package ships the static library, the headers, the CMake package
+ configuration and the pkg-config file.

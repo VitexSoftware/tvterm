@@ -1,0 +1,26 @@
+#!/usr/bin/make -f
+include /usr/share/dpkg/architecture.mk
+
+DEST = debian/tvterm-core-dev/usr
+LIBDIR = $(DEST)/lib/$(DEB_HOST_MULTIARCH)
+
+%:
+	dh $@
+
+# The unity build and precompiled headers expect the application target too.
+override_dh_auto_configure:
+	dh_auto_configure -- \
+		-DTVTERM_BUILD_APP=OFF \
+		-DTVTERM_USE_SYSTEM_TVISION=ON \
+		-DTVTERM_USE_SYSTEM_LIBVTERM=ON \
+		-DTVTERM_OPTIMIZE_BUILD=OFF
+
+# Upstream's exported CMake config does not find its dependencies, so the
+# development files are laid out here.
+override_dh_auto_install:
+	install -D -m 0644 obj-$(DEB_HOST_GNU_TYPE)/libtvterm-core.a $(LIBDIR)/libtvterm-core.a
+	install -d $(DEST)/include/tvterm
+	install -m 0644 include/tvterm/*.h $(DEST)/include/tvterm/
+	install -D -m 0644 debian/pkg/tvterm-config.cmake $(LIBDIR)/cmake/tvterm/tvterm-config.cmake
+	install -d $(LIBDIR)/pkgconfig
+	sed 's|@MULTIARCH@|$(DEB_HOST_MULTIARCH)|' debian/pkg/tvterm-core.pc.in > $(LIBDIR)/pkgconfig/tvterm-core.pc

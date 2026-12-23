@@ -1,0 +1,6 @@
+tvterm (0~git20260814.210eb23) UNRELEASED; urgency=medium
+
+  * Initial packaging of tvterm-core for mcprack-tui (Redmine vitex#377).
+  * Work with libvterm 0.3, which has no sb_pushline4 callback.
+
+ -- Vítězslav Dvořák <info@vitexsoftware.cz>  Wed, 23 Dec 2026 01:58:33 +0100

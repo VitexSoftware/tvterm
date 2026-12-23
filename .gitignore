@@ -55,3 +55,14 @@ CMakeScripts
 Makefile
 cmake_install.cmake
 compile_commands.json
+
+# Debian packaging
+!debian/
+!debian/**
+/debian/.debhelper/
+/debian/tvterm-core-dev/
+/debian/files
+/debian/*.substvars
+/debian/debhelper-build-stamp
+/debian/*.log
+/obj-*/
