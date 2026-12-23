@@ -7,7 +7,7 @@ String[] architectures = ['amd64', 'arm64']
 String[] distributions = [
     'debian:bookworm',
     'debian:trixie',
-    'debian:forky',
+    // 'debian:forky', // Disabled: libtvision-dev is not available for forky yet.
     'ubuntu:jammy',
     'ubuntu:noble',
 ]

@@ -12,6 +12,19 @@
 namespace tvterm
 {
 
+// libvterm 0.1 has no string fragments, no 'sb_clear' and no line continuation.
+#define TVTERM_VTERM_0_1 (VTERM_VERSION_MAJOR == 0 && VTERM_VERSION_MINOR < 2)
+
+static bool isContinuation(const VTermLineInfo *info) noexcept
+{
+#if TVTERM_VTERM_0_1
+    (void) info;
+    return false;
+#else
+    return info->continuation;
+#endif
+}
+
 const VTermScreenCallbacks VTermEmulator::callbacks =
 {
     _static_wrap(&VTermEmulator::damage),
@@ -31,7 +44,9 @@ const VTermScreenCallbacks VTermEmulator::callbacks =
         return ((VTermEmulator *) user)->sb_pushline4(cols, cells, false);
     },
     /* sb_popline */ nullptr,
+#if !TVTERM_VTERM_0_1
     /* sb_clear */ nullptr,
+#endif
 #endif
 };
 
@@ -496,11 +511,16 @@ int VTermEmulator::settermprop(VTermProp prop, VTermValue *val)
     dout << "settermprop(" << prop << ", " << val << ")" << std::endl;
     if (vterm_get_prop_type(prop) == VTERM_VALUETYPE_STRING)
     {
+#if TVTERM_VTERM_0_1
+        strFragBuf.clear();
+        strFragBuf.push(val->string, strlen(val->string));
+#else
         if (val->string.initial)
             strFragBuf.clear();
         strFragBuf.push(val->string.str, val->string.len);
         if (!val->string.final)
             return true;
+#endif
     }
 
     switch (prop)
@@ -646,7 +666,7 @@ void VTermEmulator::extractScrollbackLineText(int y, int startX, int endX, GrowA
         else if (getSize().y > 0)
         {
             const VTermLineInfo *nextLineInfo = vterm_state_get_lineinfo(vtState, 0);
-            addNewline = !nextLineInfo->continuation;
+            addNewline = !isContinuation(nextLineInfo);
         }
 
         if (addNewline)
@@ -676,7 +696,7 @@ void VTermEmulator::extractTerminalLineText(int y, int startX, int endX, GrowArr
     if (endX == termSize.x && y < termSize.y - 1)
     {
         const VTermLineInfo *nextLineInfo = vterm_state_get_lineinfo(vtState, y + 1);
-        if (!nextLineInfo->continuation)
+        if (!isContinuation(nextLineInfo))
         {
             text.push("\n", 1);
             padding = 0;

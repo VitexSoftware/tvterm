@@ -126,7 +126,9 @@ inline std::ostream &operator<<(std::ostream &os, const VTermProp &a)
         case VTERM_PROP_CURSORSHAPE: s = "VTERM_PROP_CURSORSHAPE"; break;
         case VTERM_PROP_MOUSE: s = "VTERM_PROP_MOUSE"; break;
         case VTERM_N_PROPS: s = "VTERM_N_PROPS"; break;
+#if VTERM_VERSION_MAJOR > 0 || VTERM_VERSION_MINOR >= 2
         case VTERM_PROP_FOCUSREPORT: s = "VTERM_PROP_FOCUSREPORT"; break;
+#endif
     }
     return os << s;
 }
